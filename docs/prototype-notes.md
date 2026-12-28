@@ -1,5 +1,7 @@
 # Prototype notes – what `app/prototype/njia.html` does (v8)
 
+> The file is now **v9**. Where this page and `prototype-v9.md` differ, `prototype-v9.md` wins.
+
 Open the file in a browser (no server needed). It is the approved reference for the Flutter app: screen structure,
 copy, behaviour and visual tokens. Sample data only; the real app reads Firestore (`docs/data-model.md`).
 
