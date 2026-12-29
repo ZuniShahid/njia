@@ -46,3 +46,9 @@ Proof of money corrected: France EUR 877.50 a month (EUR 10,530 a year, was 615 
 - `njia.keevana.com/app/` is the Flutter app. Build it with `flutter build web --release --base-href /app/` and place it in `app/build/web/app/` on branch `web-build`.
 - `/privacy/` and `/delete-account/` stay at the top level. `/v9/` is the earlier preview link.
 - When v9 is ported to Flutter, move the app back to `/`.
+
+## Phone menu and install (29 December 2026)
+- Phone: "More" opens a side drawer from the right (`menuOn`, `menuOff`, `.mnav`) with the same groups as the desktop navigation. It closes with the cross, a tap beside it, a swipe to the right, Escape or the phone's back button.
+- `njia.keevana.com/` can be installed as an app from the browser (web app, no store). Files: `app/prototype/site/` (manifest, `sw.js`, Apple icon). "Install the app" is in the phone menu and on the start screen; it only shows on the hosted site and while the app is not installed.
+- `sw.js` handles only `/`, the icons and the fonts, never `/app/`. The page comes from the network first and from the cache when offline or slower than 4 seconds.
+- Build the hosted page: `node app/prototype/build-site.mjs <folder>` (e.g. `app/build/web` on branch `web-build`). Don't edit `index.html` there by hand.
