@@ -60,8 +60,8 @@ class FakeAuthService implements AuthService {
   }
 
   @override
-  Future<AuthUser> signInWithGoogle() async {
-    _user = const AuthUser(uid: sampleUid, email: 'aminata.kamara@example.com', displayName: 'Aminata Kamara');
+  Future<AuthUser> signInWithSocial(SocialProvider provider) async {
+    _user = AuthUser(uid: sampleUid, email: 'aminata.kamara@example.com', displayName: 'Aminata Kamara', hasPassword: false, social: [provider]);
     _emit();
     return _user!;
   }

@@ -4,11 +4,43 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
+/// Social logins. The code supports all three; a button only shows for the providers listed in the
+/// build flag, because each one must first be switched on in Firebase (docs/social-login.md):
+/// flutter build web --dart-define=SOCIAL_LOGINS=google,facebook,apple
+enum SocialProvider {
+  google('google.com', 'Google'),
+  facebook('facebook.com', 'Facebook'),
+  apple('apple.com', 'Apple');
+
+  const SocialProvider(this.id, this.label);
+  final String id;
+  final String label;
+
+  static const _flag = String.fromEnvironment('SOCIAL_LOGINS', defaultValue: 'google');
+  static final List<SocialProvider> enabled = parse(_flag);
+
+  static List<SocialProvider> parse(String flag) {
+    final names = flag.split(',').map((s) => s.trim().toLowerCase()).toSet();
+    return [for (final p in values) if (names.contains(p.name)) p];
+  }
+
+  static SocialProvider? byId(String id) {
+    for (final p in values) {
+      if (p.id == id) return p;
+    }
+    return null;
+  }
+}
+
 class AuthUser {
-  const AuthUser({required this.uid, this.email, this.displayName});
+  const AuthUser({required this.uid, this.email, this.displayName, this.hasPassword = true, this.social = const []});
   final String uid;
   final String? email;
   final String? displayName;
+
+  /// False for accounts that only use a social login: there is no password to change.
+  final bool hasPassword;
+  final List<SocialProvider> social;
 }
 
 /// Thrown by [AuthService] with a short, user-facing English message.
@@ -25,7 +57,7 @@ abstract class AuthService {
   AuthUser? get currentUser;
   Future<AuthUser> signInWithEmail(String email, String password);
   Future<AuthUser> createAccount({required String name, required String email, required String password});
-  Future<AuthUser> signInWithGoogle();
+  Future<AuthUser> signInWithSocial(SocialProvider provider);
   Future<void> sendPasswordReset(String email);
   Future<void> changePassword(String newPassword);
   Future<void> deleteAccount();
@@ -36,7 +68,17 @@ class FirebaseAuthService implements AuthService {
   FirebaseAuthService(this._auth);
   final FirebaseAuth _auth;
 
-  static AuthUser? _map(User? u) => u == null ? null : AuthUser(uid: u.uid, email: u.email, displayName: u.displayName);
+  static AuthUser? _map(User? u) {
+    if (u == null) return null;
+    final ids = u.providerData.map((p) => p.providerId).toList();
+    return AuthUser(
+      uid: u.uid,
+      email: u.email,
+      displayName: u.displayName,
+      hasPassword: ids.isEmpty || ids.contains('password'),
+      social: [for (final id in ids) ?SocialProvider.byId(id)],
+    );
+  }
 
   @override
   Stream<AuthUser?> authStateChanges() => _auth.authStateChanges().map(_map);
@@ -82,8 +124,12 @@ class FirebaseAuthService implements AuthService {
   }
 
   @override
-  Future<AuthUser> signInWithGoogle() => _guard(() async {
-        final provider = GoogleAuthProvider();
+  Future<AuthUser> signInWithSocial(SocialProvider social) => _guard(() async {
+        final AuthProvider provider = switch (social) {
+          SocialProvider.google => GoogleAuthProvider(),
+          SocialProvider.facebook => FacebookAuthProvider()..addScope('email'),
+          SocialProvider.apple => AppleAuthProvider()..addScope('email')..addScope('name'),
+        };
         final c = kIsWeb ? await _auth.signInWithPopup(provider) : await _auth.signInWithProvider(provider);
         return _map(c.user)!;
       });
@@ -100,6 +146,9 @@ class FirebaseAuthService implements AuthService {
   @override
   Future<void> signOut() => _auth.signOut();
 
+  @visibleForTesting
+  static String messageFor(String code) => _message(code);
+
   static String _message(String code) => switch (code) {
         'invalid-email' => 'That email address does not look right.',
         'user-disabled' => 'This account is disabled.',
@@ -109,7 +158,10 @@ class FirebaseAuthService implements AuthService {
         'too-many-requests' => 'Too many attempts. Try again in a few minutes.',
         'network-request-failed' => 'No connection. Check your network and try again.',
         'requires-recent-login' => 'Sign in again, then retry.',
-        'popup-closed-by-user' || 'cancelled-popup-request' => 'Google sign-in was cancelled.',
+        'popup-closed-by-user' || 'cancelled-popup-request' || 'web-context-canceled' || 'web-context-cancelled' || 'canceled' => 'Sign-in was cancelled.',
+        'popup-blocked' => 'Your browser blocked the sign-in window. Allow pop-ups and try again.',
+        'account-exists-with-different-credential' => 'You already have an account with this email. Sign in the way you did before.',
+        'operation-not-allowed' || 'unauthorized-domain' => 'This sign-in is not available yet. Use your email.',
         _ => 'Something went wrong ($code).',
       };
 }

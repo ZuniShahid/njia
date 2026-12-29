@@ -537,7 +537,9 @@ class NotificationsSection extends StatelessWidget {
 
 // ---------------------------------------------------------------- Login & security
 class SecuritySection extends StatefulWidget {
-  const SecuritySection({super.key, required this.onChangePassword});
+  const SecuritySection({super.key, required this.onChangePassword, this.hasPassword = true, this.social = const []});
+  final bool hasPassword;
+  final List<String> social;
   final Future<void> Function(String password) onChangePassword;
   @override
   State<SecuritySection> createState() => _SecuritySectionState();
@@ -563,6 +565,11 @@ class _SecuritySectionState extends State<SecuritySection> {
         LabeledRow(label: 'Two-step login with SMS code', trailing: Switch(value: false, onChanged: null)),
         Text('Not available yet.', style: text.bodySmall),
         const SizedBox(height: 12),
+        if (widget.social.isNotEmpty) Text('You sign in with ${widget.social.join(' and ')}.', style: text.bodyMedium),
+        if (!widget.hasPassword)
+          Text('Njia has no password for you. Change it in that account.', style: text.bodySmall)
+        else ...[
+        if (widget.social.isNotEmpty) const SizedBox(height: 12),
         FormGrid(children: [
           Field(label: 'New password', child: TextField(controller: _pw1, obscureText: true, autofillHints: const [AutofillHints.newPassword])),
           Field(label: 'Repeat', child: TextField(controller: _pw2, obscureText: true, autofillHints: const [AutofillHints.newPassword])),
@@ -580,6 +587,7 @@ class _SecuritySectionState extends State<SecuritySection> {
           },
           child: const Text('Change password'),
         ),
+        ],
       ],
     );
   }
