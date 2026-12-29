@@ -3,7 +3,7 @@
 Read this first, then `docs/handover.md` (full state and next tasks), then the file the task points at.
 
 ## What Njia is
-Career-planning app for students in Sierra Leone who want to study or work in Europe. A student sets a goal
+Career-planning app for students in Sierra Leone and Zimbabwe who want to study or work in ten European countries. A student sets a goal
 (e.g. "Head of Department at a bank in Frankfurt by 2032"), the app computes readiness/difficulty/realism and a
 year-by-year roadmap, and shows the facts behind every step: requirements, visa/residence rules, funding, jobs –
 each fact with its source, fetch date and trust level. Operator: Revana EOOD (Bulgaria). Brand "Njia", store name
@@ -12,7 +12,7 @@ each fact with its source, fetch date and trust level. Operator: Revana EOOD (Bu
 ## Non-negotiable rules
 1. Nothing about visas, recognition or money goes live without human approval (`changeRequests` queue, n8n → reviewer → Cloud Function).
 2. Every content number shown in the UI carries provenance (`ProvenanceChip`: "Checked 2 Nov 2026 · source" or "Estimate · to verify"). Never invent facts; keep `trust: "estimate"` until verified.
-3. Students never pay for job placement; the fit ranking is never for sale; paid placements (later) are labelled "Ad".
+3. Students never pay for job placement (help with student jobs and internships is free or charged as preparation only); the fit ranking is never for sale; paid placements (later) are labelled "Ad".
 4. Jobs come from APIs/partner feeds (Adzuna, Bundesagentur), never from scraping LinkedIn/Indeed.
 5. Coach guides, never ghostwrites (no letters/essays written for the student).
 6. Keep in-app copy short and direct. English UI. Works offline-first on poor connections.
@@ -30,7 +30,7 @@ functions/src/index.mjs       api · review · onChangeRequestWritten · onGoalW
 functions/src/coach.mjs       coach prompt, context with provenance, daily limit (10/day) – tested in functions/test/coach.test.mjs
 firestore.rules/indexes       public read content, owner-only users, editor-only queue, TTL on jobs.expireAt
 n8n/*.js                      the 3 workflows as n8n SDK code (already created in n8n, inactive)
-app/prototype/njia.html       the approved UI prototype (v8) – the visual and behavioural reference for the Flutter app
+app/prototype/njia.html       the UI prototype (v9, 28 Dec 2026; read docs/prototype-v9.md for what changed) – the visual and behavioural reference for the Flutter app
 app/                          Flutter app, all prototype views built (app/README.md) – models generated via npm run gen:models
 app/lib/main_preview.dart     app with sample data and no Firebase (flutter run -t lib/main_preview.dart -d chrome)
 app/lib/features/assistant/   "Ask Njia" chat on every page (floating button after scrolling) – same coach function as the Coach page
