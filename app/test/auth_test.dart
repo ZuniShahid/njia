@@ -1,8 +1,13 @@
 // Auth screen with the fake auth service: validation, wrong password, sign-in, create account.
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:njia_careers/app/app.dart';
+import 'package:njia_careers/app/theme.dart';
+import 'package:njia_careers/data/auth_service.dart';
+import 'package:njia_careers/features/auth/auth_view.dart';
+import 'package:njia_careers/features/profile/profile_sections.dart';
 import 'package:njia_careers/preview/fakes.dart';
 
 Future<void> pumpApp(WidgetTester tester, {Size size = const Size(1400, 900)}) async {
@@ -83,5 +88,65 @@ void main() {
     await pumpApp(tester, size: const Size(400, 900));
     expect(find.text('Plan the path to the job you want.'), findsOneWidget);
     expect(find.text('Tell us your dream job'), findsNothing); // steps hidden ≤ 860 px
+  });
+
+  testWidgets('only enabled social logins show; Google is the default', (tester) async {
+    await pumpApp(tester);
+    expect(find.byKey(const Key('social-google')), findsOneWidget);
+    expect(find.byKey(const Key('social-facebook')), findsNothing);
+    expect(find.byKey(const Key('social-apple')), findsNothing);
+    expect(find.text('By continuing with Google, you agree to the privacy policy.'), findsOneWidget);
+  });
+
+  testWidgets('Google login lands on the cockpit', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.byKey(const Key('social-google')));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome back'), findsNothing);
+    expect(find.text('Head of Department · Deutsche Bank'), findsWidgets);
+  });
+
+  for (final width in [1400.0, 360.0]) {
+    testWidgets('all three social logins fit at $width px', (tester) async {
+      // The real app font: the test font is much wider and would overflow at phone width.
+      final font = FontLoader('Plus Jakarta Sans');
+      for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+        font.addFont(rootBundle.load('assets/fonts/PlusJakartaSans-$w.ttf'));
+      }
+      await tester.runAsync(font.load);
+      tester.view.physicalSize = Size(width, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(ProviderScope(
+        overrides: previewOverrides(signedIn: false),
+        child: MaterialApp(theme: njiaTheme(Brightness.light), home: const AuthView(social: SocialProvider.values)),
+      ));
+      await tester.pumpAndSettle();
+      for (final p in SocialProvider.values) {
+        expect(find.text('Continue with ${p.label}', skipOffstage: false), findsOneWidget);
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  test('build flag: known names only, fixed order', () {
+    expect(SocialProvider.parse('google'), [SocialProvider.google]);
+    expect(SocialProvider.parse(' Apple, facebook,google,x'), SocialProvider.values);
+    expect(SocialProvider.parse(''), isEmpty);
+  });
+
+  test('social login errors are readable', () {
+    expect(FirebaseAuthService.messageFor('popup-closed-by-user'), 'Sign-in was cancelled.');
+    expect(FirebaseAuthService.messageFor('account-exists-with-different-credential'), contains('already have an account'));
+    expect(FirebaseAuthService.messageFor('popup-blocked'), contains('pop-ups'));
+  });
+
+  testWidgets('no password form for accounts that only use a social login', (tester) async {
+    Future<void> pump(SecuritySection s) => tester.pumpWidget(MaterialApp(home: Scaffold(body: SingleChildScrollView(child: s))));
+    await pump(SecuritySection(onChangePassword: (_) async {}, hasPassword: false, social: const ['Google']));
+    expect(find.text('You sign in with Google.'), findsOneWidget);
+    expect(find.text('Change password'), findsNothing);
+    await pump(SecuritySection(onChangePassword: (_) async {}));
+    expect(find.text('Change password'), findsOneWidget);
   });
 }

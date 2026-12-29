@@ -105,3 +105,5 @@ n8n Njia 3 (daily) ─Adzuna─▶ jobs (TTL 30 d)
 ## 6. Web preview
 
 See "External state" above: branch `web-build` → Cloud Shell → `firebase hosting:channel:deploy preview --expires 7d`. Production stays empty until go-live. Google sign-in works only on the authorized domains; on preview URLs use e-mail/password.
+
+**Social login (29 Dec 2026)**: Google live; Facebook and Apple coded, hidden until set up in Firebase. See `docs/social-login.md`.

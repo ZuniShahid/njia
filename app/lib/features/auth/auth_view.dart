@@ -1,6 +1,6 @@
 // Prototype `authView()`: dark left panel with the pitch, form on the right with tabs
-// "Sign in" / "Create account". Methods: email + password and Google (the Firebase project has
-// these two enabled; phone sign-in is not enabled, so the prototype's Phone/Email toggle is left out).
+// "Sign in" / "Create account". Methods: email + password and the social logins listed in
+// SocialProvider.enabled (phone sign-in is not enabled, so the prototype's Phone/Email toggle is left out).
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,8 +14,13 @@ import '../../shared/widgets/ui.dart';
 
 enum _Tab { signIn, create }
 
+String _names(List<SocialProvider> l) => l.length == 1 ? l.first.label : '${l.take(l.length - 1).map((p) => p.label).join(', ')} or ${l.last.label}';
+
 class AuthView extends ConsumerStatefulWidget {
-  const AuthView({super.key});
+  const AuthView({super.key, this.social});
+
+  /// Overrides [SocialProvider.enabled] in tests.
+  final List<SocialProvider>? social;
 
   @override
   ConsumerState<AuthView> createState() => _AuthViewState();
@@ -203,11 +208,28 @@ class _AuthViewState extends ConsumerState<AuthView> {
                 child: Text(create ? 'Create account' : 'Sign in'),
               ),
               const SizedBox(height: 10),
-              OutlinedButton.icon(
-                onPressed: _busy ? null : () => _run(ref.read(authServiceProvider).signInWithGoogle),
-                icon: const Icon(Icons.g_mobiledata_rounded, size: 22),
-                label: const Text('Continue with Google'),
-              ),
+              for (final p in widget.social ?? SocialProvider.enabled) ...[
+                OutlinedButton.icon(
+                  key: Key('social-${p.name}'),
+                  onPressed: _busy ? null : () => _run(() => ref.read(authServiceProvider).signInWithSocial(p)),
+                  icon: Icon(
+                    switch (p) {
+                      SocialProvider.google => Icons.g_mobiledata_rounded,
+                      SocialProvider.facebook => Icons.facebook,
+                      SocialProvider.apple => Icons.apple,
+                    },
+                    size: 22,
+                  ),
+                  label: Text('Continue with ${p.label}'),
+                ),
+                const SizedBox(height: 10),
+              ],
+              // A social login creates the account on first use, on either tab, so the notice is always here.
+              if ((widget.social ?? SocialProvider.enabled).isNotEmpty)
+                InkWell(
+                  onTap: openPrivacyPolicy,
+                  child: Text('By continuing with ${_names(widget.social ?? SocialProvider.enabled)}, you agree to the privacy policy.', style: text.bodySmall),
+                ),
               if (!create) ...[
                 const SizedBox(height: 12),
                 Align(
