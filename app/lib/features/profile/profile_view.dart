@@ -155,7 +155,7 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
             acc('mob', 'Mobility & constraints', mobSummary.isEmpty ? 'When and where you can move' : mobSummary,
                 MobilitySection(profile: p, countries: countries, onSave: (patch) => _save(patch, message: 'Saved'))),
             acc('notif', 'Notifications', 'How Njia reminds you', NotificationsSection(profile: p, onSave: _save)),
-            acc('sec', 'Login & security', 'Password, two-step login', SecuritySection(onChangePassword: _changePassword)),
+            acc('sec', 'Login & security', 'Password, two-step login', _security()),
             acc('data', 'Privacy & data', 'Export or delete', DataSection(profile: p, goals: goals, onDelete: _deleteAccount)),
           ],
         ),
@@ -194,6 +194,15 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
           ],
         ),
       ],
+    );
+  }
+
+  Widget _security() {
+    final u = ref.read(authServiceProvider).currentUser;
+    return SecuritySection(
+      onChangePassword: _changePassword,
+      hasPassword: u?.hasPassword ?? true,
+      social: [for (final p in u?.social ?? const []) p.label],
     );
   }
 
