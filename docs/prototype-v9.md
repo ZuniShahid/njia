@@ -37,3 +37,6 @@ The Flutter app still shows v8. Port after Philipp's OK.
 5. Payments: store billing for Plus on iOS and Android; services are requests first, invoice after a written offer.
 6. Jobs feed: Adzuna for GB, DE, NL, FR, IT, AT; Jooble key for IE, HU, FI; NAV feed token for NO.
 7. Screens as in the table above; keep the phone layouts.
+
+## Update 29 December 2026
+Proof of money corrected: France EUR 877.50 a month (EUR 10,530 a year, was 615 a month), Italy EUR 10,179.85 a year plus about EUR 500 for the return (was about 6,100). Sources: settlebuddy.io (citing Service-Public.fr and the Italian consulates), lifesetoverseas.com (linking Campus France). Still marked as estimate: older pages give the lower amounts, confirm with the embassies. The seed files and the live app still hold the old values.
