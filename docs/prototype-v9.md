@@ -40,3 +40,9 @@ The Flutter app still shows v8. Port after Philipp's OK.
 
 ## Update 29 December 2026
 Proof of money corrected: France EUR 877.50 a month (EUR 10,530 a year, was 615 a month), Italy EUR 10,179.85 a year plus about EUR 500 for the return (was about 6,100). Sources: settlebuddy.io (citing Service-Public.fr and the Italian consulates), lifesetoverseas.com (linking Campus France). Still marked as estimate: older pages give the lower amounts, confirm with the embassies. The seed files and the live app still hold the old values.
+
+## Hosting layout since 29 December 2026
+- `njia.keevana.com/` shows prototype v9 (copy of `app/prototype/njia.html`; "I have an account" links to `/app/`; not indexed by search engines).
+- `njia.keevana.com/app/` is the Flutter app. Build it with `flutter build web --release --base-href /app/` and place it in `app/build/web/app/` on branch `web-build`.
+- `/privacy/` and `/delete-account/` stay at the top level. `/v9/` is the earlier preview link.
+- When v9 is ported to Flutter, move the app back to `/`.
